@@ -11,7 +11,7 @@ A disciplined, locally-run trading system that:
 
 - Receives TradingView Pine alerts via webhook
 - Routes signals through 5 validation agents (Scout, Warden, Coach, Oracle, Chronicler)
-- Runs a decision engine (Monko) with per-strategy risk budgets
+- Runs a decision engine (Ace) with per-strategy risk budgets
 - Executes on Tradovate Demo (paper) via real broker API
 - Persists everything to SQLite tagged by strategy
 - Validates all strategies with strict walk-forward backtesting before enabling live
@@ -22,28 +22,32 @@ A disciplined, locally-run trading system that:
 
 ## Tech Stack
 
-| Layer | Tool |
-|---|---|
-| Signal generation | TradingView Pine v5 |
-| Webhook ingress | FastAPI + Pydantic |
+
+| Layer                  | Tool                   |
+| ---------------------- | ---------------------- |
+| Signal generation      | TradingView Pine v5    |
+| Webhook ingress        | FastAPI + Pydantic     |
 | Agents + orchestration | Python asyncio + Redis |
-| Decision engine | Custom Python (Monko) |
-| Backtesting | backtesting.py |
-| Persistence | SQLite |
-| Execution | Tradovate Demo API |
-| Tunnel | cloudflared |
+| Decision engine        | Custom Python (Ace)    |
+| Backtesting            | backtesting.py         |
+| Persistence            | SQLite                 |
+| Execution              | Tradovate Demo API     |
+| Tunnel                 | cloudflared            |
+
 
 ---
 
 ## Strategies
 
-| ID | Name | Timeframe |
-|---|---|---|
-| A | NY AM Killzone FVG + Liquidity Sweep | 5m / 1m |
-| B | PO3 Daily Bias | 5m |
-| C | Order Block + Breaker Mitigation | 5m |
-| D | CVD Divergence + Liquidity | 5m |
-| E | Volume Profile + ICT Hybrid | 5m |
+
+| ID  | Name                                 | Timeframe |
+| --- | ------------------------------------ | --------- |
+| A   | NY AM Killzone FVG + Liquidity Sweep | 5m / 1m   |
+| B   | PO3 Daily Bias                       | 5m        |
+| C   | Order Block + Breaker Mitigation     | 5m        |
+| D   | CVD Divergence + Liquidity           | 5m        |
+| E   | Volume Profile + ICT Hybrid          | 5m        |
+
 
 All strategies are **disabled by default** until they pass the Phase 2 validation gate.
 
@@ -98,25 +102,29 @@ Manually verify 10 random days against TradingView. 8/10 must match to proceed.
 
 Before any strategy goes live it must pass **all** of the following on out-of-sample data:
 
-| Metric | Threshold |
-|---|---|
-| Annualized Sharpe | >= 1.0 |
-| Profit Factor | >= 1.30 |
-| OOS trades | >= 100 |
-| Max Drawdown | <= 15% |
-| Deflated Sharpe Probability | >= 0.95 |
 
-See [`CURVE_FITTING_COMMITMENT.md`](./CURVE_FITTING_COMMITMENT.md) for the full rules.
+| Metric                      | Threshold |
+| --------------------------- | --------- |
+| Annualized Sharpe           | >= 1.0    |
+| Profit Factor               | >= 1.30   |
+| OOS trades                  | >= 100    |
+| Max Drawdown                | <= 15%    |
+| Deflated Sharpe Probability | >= 0.95   |
+
+
+See `[CURVE_FITTING_COMMITMENT.md](./CURVE_FITTING_COMMITMENT.md)` for the full rules.
 
 ---
 
 ## Data Sources
 
-| Source | Cost | Quality | Use |
-|---|---|---|---|
-| yfinance | Free | Low (gaps, 60d limit) | Pipeline smoke test |
-| IBKR paper API | Free | Good (real CME data) | Real backtest |
-| Databento | Paid | Excellent | Future upgrade |
+
+| Source         | Cost | Quality               | Use                 |
+| -------------- | ---- | --------------------- | ------------------- |
+| yfinance       | Free | Low (gaps, 60d limit) | Pipeline smoke test |
+| IBKR paper API | Free | Good (real CME data)  | Real backtest       |
+| Databento      | Paid | Excellent             | Future upgrade      |
+
 
 ---
 
@@ -131,18 +139,20 @@ See [`CURVE_FITTING_COMMITMENT.md`](./CURVE_FITTING_COMMITMENT.md) for the full 
 
 ## Build Timeline
 
-| Week | Focus | Gate |
-|---|---|---|
-| 1 | Data pipeline + repo skeleton | Clean 10-day chart verify |
-| 2 | Backtester core + Strategy ABC | One mock strategy runs end-to-end |
-| 3–4 | All 5 strategies in Python + Pine | All 5 run on in-sample without errors |
-| 5 | Phase 2 validation | At least 1 strategy clears thresholds |
-| 6 | Pine scripts + TV alerts | Live alerts received |
-| 7–8 | FastAPI ingress + agents | Signal flows through to decision |
-| 9 | Monko + Chronicler | Full pipeline in dry-run |
-| 10 | Tradovate execution adapter | Demo orders fill |
-| 11–12 | Drift monitor + paper soak | 2 weeks unattended, clean logs |
+
+| Week  | Focus                             | Gate                                  |
+| ----- | --------------------------------- | ------------------------------------- |
+| 1     | Data pipeline + repo skeleton     | Clean 10-day chart verify             |
+| 2     | Backtester core + Strategy ABC    | One mock strategy runs end-to-end     |
+| 3–4   | All 5 strategies in Python + Pine | All 5 run on in-sample without errors |
+| 5     | Phase 2 validation                | At least 1 strategy clears thresholds |
+| 6     | Pine scripts + TV alerts          | Live alerts received                  |
+| 7–8   | FastAPI ingress + agents          | Signal flows through to decision      |
+| 9     | Ace + Chronicler                  | Full pipeline in dry-run              |
+| 10    | Tradovate execution adapter       | Demo orders fill                      |
+| 11–12 | Drift monitor + paper soak        | 2 weeks unattended, clean logs        |
+
 
 ---
 
-*Built by Ace. Designed for measurable edge, not hopeful guessing.*
+*Built by Bryan. Designed for measurable edge, not hopeful guessing.*
